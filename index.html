@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mastodon Archive（增强版）</title>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <style>
+        .status__box { 
+            position: relative;
+            min-height: 128px;
+            padding:8px;
+            padding: 15px;
+            min-height: 50px;
+            border-bottom: 1px solid #393f4f;
+            display:block;
+        }
+        .status__summary {
+            width: 100%;
+            background: #606984;
+            border-radius: 2px;
+            padding: 2px 5px;
+            cursor: pointer;
+        }
+        .status__summary::after {
+            content: '';
+            display: block;
+        }
+        .status__date {
+            text-align: right;
+        }
+        .status__media {
+            
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .status__media.image {
+            width: 60%;
+        }
+        .status__media :hover {
+            opacity: 0.7;
+        }
+        .status__image {
+            max-width: 100%; 
+            width:100%; 
+            min-width:100%;
+        }
+        .hidden {
+            display: none;
+        }
+        #header {
+            background: #313543;
+        }
+        #help-text,
+        #div-import-prompt {
+            background: #393f4f;
+            padding: 24px;
+            text-align: center;
+            font-size: 1.1em
+        }
+        body {
+            font-size: 1rem;
+            font:inherit;
+            margin: 0;
+            background:#191b22;
+            color: #fff1e8;
+            line-height: 1.25;
+            padding: 10px 0;
+        }
+        * {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        a {
+            color: rgb(150,255,140)
+        }
+        label,button{
+            flex: 0 auto;
+            font-size: 0.9em;
+            color: #fff;
+            text-transform: none;
+            line-height: 36px;
+            height: auto;
+            padding: 3px 15px;
+            background-color: #2b90d9;
+            border: 10px;
+            border-radius: 4px;
+            box-sizing: border-box;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 500;
+            letter-spacing: 0;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+            text-decoration: none;
+            text-overflow: ellipsis;
+            transition: all .1s ease-in;
+            white-space: nowrap;
+            width: auto;
+            margin: 0 5px;
+        }
+        label:active, label:focus, label:hover,button:hover {
+            background-color: #56a7e1;
+            transition: all .2s ease-out;
+        }
+        #articles {
+            
+            background-color: #282c37;
+        }
+        .container {
+            box-sizing: border-box;
+            max-width: 960px;
+            margin: 0 auto;
+            position: relative;
+            padding: 5px 0;
+        }
+        #header .avatar img {
+            display: block;
+            margin: 0;
+            border-radius: 50%;
+            border: 4px solid #313543;
+            background: #17191f;
+            width: 100%;
+            height: 100%;
+        }
+        .public-account-header__image {
+            border-radius: 4px 4px 0 0;
+            overflow: hidden;
+            height: 300px;
+            position: relative;
+            background: #0e1014;
+        }
+        .public-account-header__image img {
+            -o-object-fit: cover;
+            font-family: "object-fit:cover";
+            object-fit: cover;
+            display: block;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            border-radius: 4px 4px 0 0;
+        }
+        .public-account-header__image::after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 -1px 1px 1px rgba(0,0,0,.15);
+            top: 0;
+            left: 0;
+        }
+        .public-account-header {
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,.2);
+        }
+        .public-account-header__bar .avatar {
+            display: block;
+            width: 120px;
+            height: 120px;
+            padding-left: 16px;
+            flex: 0 0 auto;
+        }
+        .public-account-header__bar::before {
+            content: "";
+            display: block;
+            background: #313543;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            border-radius: 0 0 4px 4px;
+            z-index: -1;
+        }
+        .public-account-header__bar {
+            position: relative;
+            margin-top: -80px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .account__header__tabs__name {
+            padding: 5px 16px;
+        }
+        .account__header__tabs__name h1 {
+            line-height: 1.25;
+            font-weight: 500;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .account__header__tabs__name h1 small {
+            display: block;
+            font-weight: 400;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .columns-area--mobile .account__header__bio {
+            margin: 0 -10px;
+        }
+        .account__header__bio {
+            overflow: hidden;
+            margin: 0 -5px;
+        }
+        .account__header__extra__links {
+            text-align: center;
+            background: rgba(128, 128, 128, 0.25);
+            border-radius: 4px;
+        }
+        .account__header__extra__links {
+            color: #9baec8;
+            padding: 10px 0;
+        }
+        .account__header__bio  {
+            margin: 0;
+            border-top: 1px solid #42485a;
+        }
+        .account__header__bio .account__header__content {
+            padding: 20px 15px 15px;
+                
+        }
+        .account__header__content {
+            text-align: center;
+            font-weight: 400;
+            overflow: hidden;
+            word-break: normal;
+            word-wrap: break-word;
+        }
+        .account__header__fields {
+            max-width: 100vw;
+            padding: 0;
+            margin: 0;
+            border-bottom: 0;
+            border-top:  1px solid #42485a;
+            border-color: #42485a currentcolor;
+                border-top-color: rgb(66, 72, 90);
+            border-style: solid none;
+                border-top-style: solid;
+            border-width: 0;
+            line-height: 0px;
+            background: #313543;
+        }
+        .account__header__fields dl {
+            display: flex;
+            border-bottom: 0;
+            margin: 0;
+        }
+        .account__header__fields dt {
+            font-weight: 500;
+            width: 160px;
+            flex: 0 0 auto;
+            color: #d9e1e8;
+            background: rgba(23,25,31,.5);
+        }
+        .account__header__fields dd, .account__header__fields dt {
+            box-sizing: border-box;
+            padding: 1.5em;
+            text-align: center;
+            max-height: 48px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .account__header__fields dd {
+            flex: 1 1 auto;
+            color: #9baec8;
+        }
+        a {
+            color: #4ea2df;
+            text-decoration: none;
+        }
+        a:active, a:focus, a:hover {
+            text-decoration: underline;
+        }
+        #account__header__content a {
+          color: #fff;
+          text-decoration: underline;
+        }
+        #account__header__content a:active, #account__header__content  a:focus, #account__header__content a:hover {
+            text-decoration: none;
+        }
+
+        .account__header__fields .mention:hover {
+            text-decoration: underline;
+        }
+
+        .date {
+          color: #606984;
+        }
+
+        .status__date a:hover{
+            color: #2090D7;
+        }
+        .mention.hashtag{
+            background-color: rgba(244, 67, 54, 0.2);
+            padding: 0px 4px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            border-style: dashed;
+            border-color: orange;
+            border-width: 0.5px;
+            border-radius: 2px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+        .account__header__content a.u-url {
+            color: inherit;
+            background: rgba(54, 136, 244, 0.2);
+            padding: 0px 4px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            border-style: dashed;
+            border-color: rgb(136, 136, 255);
+            border-width: 0.5px;
+            border-radius: 2px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+        a[class$="mention"][href^="https://gup.pe/"] {
+            background: rgba(54, 136, 244, 0.2);
+            padding: 0px 4px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            border-style: dashed;
+            border-color: rgb(136, 136, 255);
+            border-width: 0.5px;
+            border-radius: 2px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+        .account__header__fields .mention{
+          background: none !important;
+          border: none !important;
+        }
+        .account__section-headline {
+            background: #1f232b;
+            border-bottom: 1px solid #393f4f;
+            cursor: default;
+            display: flex;
+            
+        }
+        .tootheadline {
+            display: block;
+            flex: 1 1 auto;
+            color: #9baec8;
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            white-space: nowrap;
+            padding: 15px;
+        }
+        .tootheadline {
+            width: 33%;
+            text-align: center;
+        }
+        .tootheadline.active{
+            color: #d9e1e8;
+            background-color: #282C37;
+        }
+        .status__box.direct {
+        background: #393f4f;
+        border-bottom-color: #42485a;
+        }
+        .grid {
+            display: grid;
+            grid-gap: 10px;
+            grid-template-columns: minmax(300px,3fr) minmax(298px,1fr);
+            grid-auto-columns: 25%;
+            grid-auto-rows: -webkit-max-content;
+            grid-auto-rows: max-content;
+        }
+        .grid .column-1 {
+            grid-row: 1;
+            grid-column: 2;
+        }
+        .grid .column-0 {
+            grid-row: 1;
+            grid-column: 1;
+        }
+        .archive__section dd {
+            text-align: left;
+            padding-bottom: 10px;
+        }
+         #scroll_top_button {
+          display: none; /* Hidden by default */
+          position: fixed; /* Fixed/sticky position */
+          bottom: 20px; /* Place the button at the bottom of the page */
+          right: 30px; /* Place the button 30px from the right */
+          z-index: 99; /* Make sure it does not overlap */
+          font-size: 1.1em;
+        }
+
+        #scroll_top_button:hover {
+          background-color: #555; /* Add a dark-grey background on hover */
+        }
+        .archive.year {
+          padding: 15px;
+          background-color: #313543;
+          border-bottom: 1px solid #393f4f;
+          cursor: pointer;
+        }
+        .sticky {
+          position: sticky;
+          top: 0;
+        }
+        #archive__section {
+            background-color: #191b22;
+            
+            overflow-y: auto;
+            height: 100vh;
+            
+        }
+
+		/* The Modal (background) */
+		.modal {
+		  display: none; /* Hidden by default */
+		  position: fixed; /* Stay in place */
+		  z-index: 1; /* Sit on top */
+		  padding-top: 100px; /* Location of the box */
+		  left: 0;
+		  top: 0;
+		  width: 100%; /* Full width */
+		  height: 100%; /* Full height */
+		  overflow: auto; /* Enable scroll if needed */
+		  background-color: rgb(0,0,0); /* Fallback color */
+		  background-color: rgba(0,0,0,0.9); /* Black w/ opacity */
+		}
+
+		/* Modal Content (Image) */
+		.modal-content {
+		  margin: auto;
+		  display: block;
+		  width: 80%;
+		  max-width: 700px;
+		}
+		/* Caption of Modal Image (Image Text) - Same Width as the Image */
+		#caption {
+		  margin: auto;
+		  display: block;
+		  width: 80%;
+		  max-width: 700px;
+		  text-align: center;
+		  color: #ccc;
+		  padding: 10px 0;
+		  height: 150px;
+		}
+		/* Add Animation - Zoom in the Modal */
+		.modal-content, #caption {
+		  animation-name: zoom;
+		  animation-duration: 0.6s;
+		}
+
+		@keyframes zoom {
+		  from {transform:scale(0)}
+		  to {transform:scale(1)}
+		}
+
+		/* The Close Button */
+		.close {
+		  position: absolute;
+		  top: 15px;
+		  right: 35px;
+		  color: #f1f1f1;
+		  font-size: 40px;
+		  font-weight: bold;
+		  transition: 0.3s;
+		}
+
+		.close:hover,
+		.close:focus {
+		  color: #bbb;
+		  text-decoration: none;
+		  cursor: pointer;
+		}
+
+		/* 100% Image Width on Smaller Screens */
+		@media only screen and (max-width: 700px){
+		  .modal-content {
+		    width: 100%;
+		  }
+		} 
+
+        /* ===== 增强版新增样式 ===== */
+        #div-import-prompt hr {
+            border-color: #4c5465;
+            margin: 16px 0;
+        }
+        #div-import-prompt .hint {
+            font-size: .9em;
+            color: #9baec8;
+            margin: 6px 0 12px;
+        }
+        #export-status {
+            margin-top: 10px;
+            color: #9baec8;
+            font-size: .9em;
+        }
+        .status__media-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .status__media-wrap > img {
+            width: 100% !important;
+        }
+        .status__media-wrap .status__media-actions {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            display: none;
+            gap: 4px;
+            z-index: 5;
+        }
+        .status__media-wrap:hover .status__media-actions {
+            display: flex;
+        }
+        .status__media-actions .media-btn {
+            background: rgba(0,0,0,.55);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 4px;
+            padding: 0 8px;
+            font-size: 12px;
+            line-height: 24px;
+            height: auto;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .status__media-actions .media-btn:hover {
+            background: #2b90d9;
+        }
+        #ctx-menu {
+            position: fixed;
+            z-index: 2000;
+            background: #282c37;
+            border: 1px solid #4c5465;
+            border-radius: 6px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.5);
+            padding: 6px 0;
+            min-width: 170px;
+            display: none;
+        }
+        #ctx-menu .ctx-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            color: #fff1e8;
+            font-size: .9em;
+        }
+        #ctx-menu .ctx-item:hover {
+            background: #2b90d9;
+        }
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #313543;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: 1px solid #4c5465;
+            z-index: 3000;
+            display: none;
+            max-width: 80vw;
+            box-shadow: 0 4px 16px rgba(0,0,0,.5);
+        }
+        #media-progress {
+            margin-top: 8px;
+            font-size: .9em;
+            color: #56a7e1;
+        }
+        .print-row { margin-top: 8px; }
+        .print-row select {
+            background: #393f4f;
+            color: #fff1e8;
+            border: 1px solid #4c5465;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-size: .9em;
+            margin: 0 4px;
+        }
+        .filter-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: #1f232b;
+            border-bottom: 1px solid #393f4f;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .95em;
+        }
+        .filter-bar select {
+            background: #393f4f;
+            color: #fff1e8;
+            border: 1px solid #4c5465;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-size: .9em;
+        }
+        .filter-bar .media-btn {
+            background: rgba(0,0,0,.4);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 4px;
+            padding: 0 10px;
+            font-size: 12px;
+            line-height: 28px;
+            height: auto;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .filter-bar .media-btn:hover { background: #2b90d9; }
+        @media print {
+            #div-import-prompt, #header, #filter-bar, .account__section-headline, .archive__section,
+            #scroll_top_button, .status__media-actions, #ctx-menu, #toast, #myModal {
+                display: none !important;
+            }
+            body { background: #fff; color: #000; padding: 0; }
+            .container { max-width: 100%; }
+            .grid { display: block; }
+            #articles { background: #fff; }
+            .status__box {
+                border-bottom: 1px solid #ccc;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            details, summary { display: block; }
+            summary.status__summary { background: #eee; color: #333; }
+            .status__media.image, .status__media-wrap > img { width: 100% !important; max-width: 100% !important; }
+            .status__media :hover { opacity: 1; }
+            a { color: #000; }
+            .date { color: #555; }
+        }
+    </style>
+    <template id="article">
+        <article class='status'>
+            <div class='status__box'>
+                <div class='status__date'><span ></span></div>
+                <div class='status__content'></div>
+                <div class='status__media'></div>
+            </div>
+        </article>
+    </template>
+    <template id="article--CW">
+        <article class='status'>
+            <div class='status__box'>
+                <div class='status__date'><span></span></div>
+                <details>
+                    <summary class='status__summary'></summary>
+                    <div class='status__content'></div>
+                    <div class='status__media'></div>
+                </details>
+            </div>
+        </article>
+    </template>
+    <template id="media-video">
+        <video controls muted src='' class='status__media'>
+            There should be a video here.
+        </video>
+    </template>
+    <template id="media-image">
+        <img class='status__media image' src='' onclick = ''>
+    </template>
+</head>
+
+<body>
+    <button onclick="topFunction()" id="scroll_top_button" title="Go to top">⇧</button>
+    <div class="container">
+        <section id="loading">
+            <div id="div-import-prompt">
+                <p>
+                    Select <b>actor.json</b> and <b>outbox.json</b> in the archive folder.
+                </p>
+                <div>
+                    <label id="actor-input">
+                        Browse Your Files for actor.json
+                        <input accept="application/json" id="actor-file-input" type="file" style="display:none">
+                    </label>
+                    <label id="outbox-input">
+                        Browse Your Files for outbox.json
+                        <input accept="application/json" id="outbox-file-input" type="file" style="display:none">
+                    </label>
+                </div>
+                <hr>
+                <p><b>方式二（推荐）：直接选择整个存档文件夹</b></p>
+                <div class="hint">自动读取 actor.json、outbox.json，并把 media_attachments 里的图片读入页面（读取后即可复制/下载/导出图片）。</div>
+                <label id="folder-input-label">
+                    选择存档文件夹（含 actor.json / outbox.json / media_attachments）
+                    <input type="file" id="archive-folder-input" webkitdirectory directory multiple style="display:none">
+                </label>
+                <div id="media-progress"></div>
+                <hr>
+                <p><b>导出 / 打印</b></p>
+                <div class="hint">打印与复制图片前，请先用「选择存档文件夹」加载图片，否则 PDF 里没有图。</div>
+                <button id="btn-export-html" onclick="exportAllHTML()">导出全部为 HTML（文字+图片）</button>
+                <button id="btn-export-md" onclick="exportMarkdown()">导出全部为 Markdown（文字）</button>
+                <div class="print-row">
+                    <button onclick="exportByPeriod('month')">按月批量导出 HTML</button>
+                    <button onclick="exportByPeriod('year')">按年批量导出 HTML</button>
+                </div>
+                <div class="print-row">
+                    <button onclick="copyAllRichText()">复制全部为富文本（文字+图片）</button>
+                </div>
+                <hr>
+                <p><b>打印为 PDF（有文有图）</b></p>
+                <div class="hint">打印内容 = 当前筛选显示的嘟文；如需打印全部，把月份选为「全部」后再打印。</div>
+                <div class="print-row">
+                    <button onclick="printCurrent()">打印当前筛选内容为 PDF</button>
+                </div>
+                <div id="export-status"></div>
+            </div>
+        </section>
+    </div>
+    <div class="container">
+        <section id="header">
+            <div class="public-account-header">
+                <div class="public-account-header__image" id="public-account-header__image">
+                </div>
+                <div class="public-account-header__bar" id="public-account-header__bar">
+                </div>
+                <div class="account__header__tabs__name" id="account__header__tabs__name">
+                </div>
+                <div class="account__header__extra">
+                    <div class="account__header__bio">
+                        <div class="account__header__fields" id="account__header__fields">
+                        </div>
+                        <div class="account__header__content" id="account__header__content">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="grid">
+            <div class="column-0">
+                <div class="filter-bar" id="filter-bar">
+                    <span>筛选：</span>
+                    <select id="filter-year"></select>
+                    <span>年</span>
+                    <select id="filter-month"></select>
+                    <span>月</span>
+                    <button class="media-btn" onclick="filterResetToLatest()">回到最新月份</button>
+                </div>
+                <div class="account__section-headline" id="account__section-headline">
+                </div>
+                <main id="articles">
+                </main>
+            </div>
+            <div class="column-1">
+                <div class="archive__section" id="archive__section">
+                </div>
+            </div>
+        </section>
+    </div>
+    </div>
+
+    <!-- The Modal -->
+    <div id="myModal" class="modal">
+	    <!-- The Close Button -->
+	    <span id="close" class="close" onclick = "clickcloseimg()">&times;</span>
+	    <!-- Modal Content (The Image) -->
+	    <img class="modal-content" id="img01">
+	    <!-- Modal Caption (Image Text) -->
+	    <div id="caption"></div>
+	</div>
+
+    <!-- 右键菜单 -->
+    <div id="ctx-menu">
+        <div class="ctx-item" onclick="ctxCopyImage()">📋 复制图片</div>
+        <div class="ctx-item" onclick="ctxDownloadImage()">⬇ 下载图片</div>
+        <div class="ctx-item" onclick="ctxOpenImage()">↗ 在新标签页打开</div>
+    </div>
+    <div id="toast"></div>
+
+    <script>
+        'use strict'
+        var actor = null;
+        var outbox = null;
+        var allStatuses = [];
+        var mediaMap = {};
+        var currentImg = null;
+        var toastTimer = null;
+        var filter = { year: null, month: null };
+        var filterInitialized = false;
+
+        //scroll bar
+        var mybutton = document.getElementById("scroll_top_button");
+
+        window.onscroll = function() { scrollFunction() };
+
+        function scrollFunction() {
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                mybutton.style.display = "block";
+            } else {
+                mybutton.style.display = "none";
+            }
+
+            stop = archive.offsetTop - 20
+            if (stop >= 0) {
+                stop_val = stop
+            }
+
+            if (document.body.scrollTop > stop_val || document.documentElement.scrollTop > stop_val) {
+                archive.classList.add("sticky");
+            } else {
+                archive.classList.remove("sticky");
+            }
+        }
+        function topFunction() {
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+        }
+
+        var archive = document.getElementById("archive__section"),
+            stop = archive.offsetTop - 20,
+            stop_val = stop;
+
+        function showToast(msg, ms) {
+            var t = document.getElementById("toast");
+            t.innerHTML = msg;
+            t.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { t.style.display = 'none'; }, ms || 4000);
+        }
+
+        function readJsonFile(file, cb) {
+            var reader = new FileReader();
+            reader.addEventListener("load", function() {
+                cb(JSON.parse(this.result));
+            });
+            reader.readAsText(file);
+        }
+
+        function isImageFile(name) {
+            return /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(name);
+        }
+
+        // 加载媒体文件文件夹，构建 相对路径 -> dataURL 映射
+        function loadMediaFiles(files) {
+            var total = files.length, done = 0;
+            var progress = document.getElementById("media-progress");
+            progress.innerHTML = '正在读取 ' + total + ' 个图片文件…';
+            mediaMap = {};
+            Array.prototype.forEach.call(files, function(f) {
+                var reader = new FileReader();
+                reader.addEventListener("load", function() {
+                    var rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+                    var strip = rel.replace(/^[^/]*\//, '');
+                    var prefixed = 'media_attachments/' + strip;
+                    mediaMap[rel] = this.result;
+                    mediaMap[strip] = this.result;
+                    mediaMap[prefixed] = this.result;
+                    done++;
+                    progress.innerHTML = '正在读取图片 ' + done + ' / ' + total;
+                    if (done === total) {
+                        progress.innerHTML = '';
+                        showToast('已加载 ' + done + ' 张图片，图片现在可以复制 / 下载 / 导出。');
+                        if (outbox) buildArchiveView(outbox, actor);
+                    }
+                });
+                reader.readAsDataURL(f);
+            });
+        }
+
+        function resolveMedia(src) {
+            return mediaMap[src] || src;
+        }
+
+        // 方式二：选择整个存档文件夹
+        document.getElementById("archive-folder-input")
+            .addEventListener("change", function(event) {
+                var files = event.target.files;
+                var actorFile = null, outboxFile = null, mediaFiles = [];
+                Array.prototype.forEach.call(files, function(f) {
+                    if (f.name === 'actor.json') actorFile = f;
+                    else if (f.name === 'outbox.json') outboxFile = f;
+                    else if (/media_attachments/i.test(f.webkitRelativePath || '') && isImageFile(f.name)) mediaFiles.push(f);
+                });
+                if (actorFile) loadActor(actorFile);
+                if (outboxFile) loadOutbox(outboxFile);
+                if (mediaFiles.length) loadMediaFiles(mediaFiles);
+                if (!actorFile && !outboxFile && !mediaFiles.length) {
+                    showToast('所选文件夹里没有找到 actor.json / outbox.json / media_attachments，请选择存档根目录。');
+                }
+            });
+
+        function loadActor(file) {
+            readJsonFile(file, function(data) {
+                actor = data;
+                var accounturl = actor.url,
+                    url_sp = accounturl.split("/"),
+                    id = url_sp[3] + '@' + url_sp[2];
+                var avatar_img, header_img = ''
+                try { avatar_img = actor.icon["url"]; } catch (e) {}
+                try { header_img = actor.image["url"]; } catch (e) {}
+                var header_fields = '';
+                actor.attachment.forEach(function(item) {
+                    header_fields += '<dl><dt>' + item.name + '</dt><dd><span>' + item.value + '</span></dd></dl>'
+                });
+                document.getElementById("account__header__fields").innerHTML = header_fields;
+                document.getElementById("public-account-header__image").innerHTML = '<img class="parallax" src="' + header_img + '" style="transform: translate3d(0px, 0px, 0px);">';
+                document.getElementById("account__header__tabs__name").innerHTML = '<h1><span>' + actor.name + '</span><small>' + id + '</small></h1>'
+                document.getElementById("public-account-header__bar").innerHTML = '<a class="avatar" href="' + accounturl + '"><img src="' + avatar_img + '"></a>';
+                document.getElementById("account__header__content").innerHTML = actor.summary;
+            });
+        }
+
+        function loadOutbox(file) {
+            readJsonFile(file, function(data) {
+                outbox = data;
+                buildArchiveView(outbox, actor);
+            });
+        }
+
+        document.getElementById("actor-file-input")
+            .addEventListener("change", function(event) {
+                loadActor(event.target.files[0]);
+            });
+        document.getElementById("outbox-file-input")
+            .addEventListener("change", function(event) {
+                loadOutbox(event.target.files[0]);
+            });
+
+        function getVisibility(status) {
+            var activitystreams = '';
+            if (typeof outbox["@context"] == "string") activitystreams = outbox["@context"] + '#Public';
+            else if (outbox["@context"] && outbox["@context"][0]) activitystreams = outbox["@context"][0] + '#Public';
+            try {
+                if (status.to && status.to.includes(actor.followers)) {
+                    return (status.cc && status.cc.includes(activitystreams)) ? '📜' : '🔒';
+                } else if (status.to && status.to.includes(activitystreams)) {
+                    return '🌍';
+                } else {
+                    return '✉️';
+                }
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function buildArchiveView(outbox, actor) {
+            document.getElementById("articles").innerHTML = '';
+            var articleTemplate = document.getElementById("article"),
+                articleCWTemplate = document.getElementById("article--CW"),
+                videoTemplate = document.getElementById("media-video"),
+                imageTemplate = document.getElementById("media-image");
+
+            var statuses = outbox.orderedItems.map(item => item.object)
+                .filter(object => typeof(object) === typeof({}));
+            allStatuses = statuses;
+
+            if (!filterInitialized) {
+                fillFilterSelects();
+                filterInitialized = true;
+            }
+
+            if (filter.year || filter.month) {
+                statuses = statuses.filter(function(s) {
+                    var ym = (s.published || '').slice(0, 7);
+                    if (filter.year && ym.slice(0, 4) !== filter.year) return false;
+                    if (filter.month && ym !== filter.year + '-' + filter.month) return false;
+                    return true;
+                });
+            }
+
+            if (!statuses.length) {
+                document.getElementById("articles").innerHTML = '<div style="padding:40px;text-align:center;color:#9baec8">该时间段暂无嘟文</div>';
+                document.getElementById("account__section-headline").innerHTML = '';
+                return;
+            }
+
+            var nonreply_ct = 0,
+                mediatoot_ct = 0;
+            var month_cur = '',
+                month_list = [],
+                month_ct = []
+
+            statuses.forEach((status) => {
+                var visibility = getVisibility(status);
+
+                var attachmentUrls = status.attachment.map(media => media.url);
+                var attachmentNames = status.attachment.map(media => media.name);
+                if (status.summary) {
+                    var article = document.importNode(articleCWTemplate.content, true);
+                    article.querySelector(".status__summary")
+                        .insertAdjacentText("afterbegin", status.summary);
+                } else {
+                    var article = document.importNode(articleTemplate.content, true);
+                }
+                if (visibility == '✉️') {
+                    article.querySelector(".status__box").classList.add("direct");
+                }
+                if (status.inReplyTo != null) {
+                    article.querySelector(".status__box").classList.add("reply");
+                } else {
+                    nonreply_ct += 1
+                }
+
+                var publish_date = status.published;
+                var publish_month = publish_date.slice(0, 7);
+
+                var date_html = '<a class="date" href="' + status.url + '"  target="_blank">' + visibility + ' ' + publish_date.slice(0, 10) + ' ' + publish_date.slice(11, 19) + '</a>';
+                if ((month_cur != publish_month)) {
+                    date_html = '<a class="date" id="' + publish_month + '" href="' + status.url + '"  target="_blank">' + visibility + ' ' + publish_date.slice(0, 10) + ' ' + publish_date.slice(11, 19) + '</a>'
+                    month_cur = publish_month;
+
+                    month_list.push(month_cur);
+                    month_ct.push(1);
+                } else {
+                    month_ct[month_list.length - 1] += 1
+                }
+
+                article.querySelector(".status__date")
+                    .insertAdjacentHTML("afterbegin", date_html);
+                article.querySelector(".status__content")
+                    .insertAdjacentHTML("afterbegin", status.content);
+                if (attachmentUrls.length > 0) {
+
+                    var mediaDiv = article.querySelector(".status__media");
+
+                    for (var i = 0; i < attachmentUrls.length; i++) {
+
+                        var url = attachmentUrls[i]
+                        var caption = attachmentNames[i]
+                        mediatoot_ct += 1
+                        var extension = url.split(".").pop();
+                        if (extension === "mp4") {
+                            var media = document.importNode(videoTemplate.content, true);
+                            var src_v = "media_attachments/" + url.split("/media_attachments/").pop();
+                            media.querySelector(".status__media").src = src_v;
+                            mediaDiv.appendChild(media);
+                            continue;
+                        } else {
+                            var media = document.importNode(imageTemplate.content, true);
+                        }
+
+                        var src_img = "media_attachments/" + url.split("/media_attachments/").pop();
+                        var imgEl = media.querySelector(".status__media");
+                        imgEl.src = resolveMedia(src_img);
+                        imgEl.dataset.rawsrc = src_img;
+                        imgEl.dataset.filename = decodeURIComponent(url.split('/').pop());
+
+                        (function(src, cap) {
+                            imgEl.onclick = function() {
+                                var modal = document.getElementById("myModal");
+                                var modalImg = document.getElementById("img01");
+                                modal.style.display = "block";
+                                modalImg.src = this.src;
+                                document.getElementById("caption").innerHTML = cap || '';
+                            }
+                        })(src_img, caption);
+
+                        var wrap = document.createElement('div');
+                        wrap.className = 'status__media-wrap';
+                        imgEl.parentNode.insertBefore(wrap, imgEl);
+                        wrap.appendChild(imgEl);
+
+                        var btns = document.createElement('div');
+                        btns.className = 'status__media-actions';
+                        btns.innerHTML = '<button class="media-btn" title="复制图片到剪贴板" onclick="copyImageFromBtn(this)">📋 图片</button>' +
+                                         '<button class="media-btn" title="复制整条嘟文（文字+图片）" onclick="copyTootFromBtn(this)">📄 整条</button>' +
+                                         '<button class="media-btn" title="下载图片" onclick="downloadImageFromBtn(this)">⬇ 下载</button>';
+                        wrap.appendChild(btns);
+                        mediaDiv.appendChild(wrap);
+                    }
+                } else {
+                    article.querySelector(".status__box").classList.add("nonmedia");
+                    article.querySelector(".status__media").remove();
+                }
+                article.querySelector(".status__box").dataset.month = publish_month;
+                article.querySelector(".status__box").dataset.year = publish_month.slice(0, 4);
+                document.getElementById("articles").appendChild(article);
+
+            });
+            document.getElementById("account__section-headline").innerHTML = '<a class="tootheadline" id="toots" onclick="clicktoots()"><span>嘟文（' + nonreply_ct.toString() + '）</span></a><a class="active tootheadline" id="tootsNreplies" onclick="clicktootsNreplies()"><span>嘟文和回复（' + statuses.length.toString() + '）</span></a><a class="tootheadline" id="mediatoots" onclick="clicktootsmedia()"><span>媒体（' + mediatoot_ct.toString() + '）</span></a>'
+
+            var month_section_html = '<dl class="account__section-headline" style="background: #1f232b;border-bottom: 1px solid #393f4f; margin:0"><dd style="padding:15px;color:#d9e1e8">索引</dd></dl>'
+
+            var yr_last = ''
+            var yr_cur = ''
+            for (var i = 0; i < month_list.length; i++) {
+                yr_cur = month_list[i].slice(0, 4)
+                if (yr_cur != yr_last) {
+                    month_section_html += '</details><details><summary class="archive year">' + yr_cur + '</summary>'
+                    yr_last = yr_cur
+                }
+                month_section_html += '<dl><dd><a href="#' + month_list[i] + '">' + month_list[i] + ' (' + month_ct[i] + ')</a></dd></dl>'
+            }
+
+            month_section_html += '</details>'
+            document.getElementById("archive__section").innerHTML = month_section_html
+
+        }
+
+        function clicktoots() {
+            var sts = document.getElementsByClassName("status__box reply");
+            for (var index = 0; index < sts.length; index++) {
+                var status = sts[index]
+                status.style.display = "none";
+                document.getElementById("toots").classList.add("active");
+                document.getElementById("tootsNreplies").classList.remove("active");
+                document.getElementById("mediatoots").classList.remove("active");
+            }
+        }
+
+        function clicktootsNreplies() {
+            var sts = document.getElementsByClassName("status__box");
+            for (var index = 0; index < sts.length; index++) {
+                var status = sts[index]
+                status.style.display = "block";
+                document.getElementById("toots").classList.remove("active");
+                document.getElementById("tootsNreplies").classList.remove("active");
+                document.getElementById("mediatoots").classList.add("active");
+            }
+        }
+
+        function clicktootsmedia() {
+            var sts = document.getElementsByClassName("status__box nonmedia");
+            for (var index = 0; index < sts.length; index++) {
+                var status = sts[index]
+                status.style.display = "none";
+                document.getElementById("toots").classList.remove("active");
+                document.getElementById("tootsNreplies").classList.remove("active");
+                document.getElementById("mediatoots").classList.add("active");
+            }
+        }
+
+        function clickcloseimg() {
+            document.getElementById('myModal').style.display = 'none'
+        }
+
+        // ===== 图片操作：复制 / 下载 / 新标签打开 =====
+        function imgFromBtn(btn) {
+            return btn.closest('.status__media-wrap').querySelector('img');
+        }
+
+        function copyImageFromBtn(btn) { copyImageEl(imgFromBtn(btn)); }
+        function downloadImageFromBtn(btn) { downloadImageEl(imgFromBtn(btn)); }
+
+        function dataURLtoBlob(dataURL) {
+            var arr = dataURL.split(','),
+                mime = arr[0].match(/:(.*?);/)[1];
+            var bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+            for (var i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+            return new Blob([u8arr], { type: mime });
+        }
+
+        function copyImageEl(img) {
+            var src = img.src;
+            if (src.indexOf('data:') === 0) {
+                try {
+                    var blob = dataURLtoBlob(src);
+                    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+                        .then(function() { showToast('图片已复制到剪贴板，可直接粘贴。'); })
+                        .catch(function() { copyFallback(img); });
+                    return;
+                } catch (e) { /* fall through */ }
+            }
+            copyFallback(img);
+        }
+
+        function copyFallback(img) {
+            showToast('浏览器限制了直接复制，已改为在新标签页打开图片，请在新标签页中右键 → 复制图片。');
+            window.open(img.src, '_blank');
+        }
+
+        function downloadImageEl(img) {
+            var a = document.createElement('a');
+            a.href = img.src;
+            a.download = img.dataset.filename || 'mastodon-image.jpg';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function() { a.remove(); }, 500);
+        }
+
+        // 右键菜单
+        document.addEventListener('contextmenu', function(e) {
+            var t = e.target;
+            if (t && t.tagName === 'IMG' && t.closest('.status__box')) {
+                e.preventDefault();
+                currentImg = t;
+                var menu = document.getElementById('ctx-menu');
+                menu.style.display = 'block';
+                var mw = 180, mh = 130;
+                menu.style.left = Math.min(e.clientX, window.innerWidth - mw - 8) + 'px';
+                menu.style.top = Math.min(e.clientY, window.innerHeight - mh - 8) + 'px';
+            } else {
+                document.getElementById('ctx-menu').style.display = 'none';
+            }
+        });
+        document.addEventListener('click', function() {
+            document.getElementById('ctx-menu').style.display = 'none';
+        });
+
+        function ctxCopyImage() { if (currentImg) copyImageEl(currentImg); }
+        function ctxDownloadImage() { if (currentImg) downloadImageEl(currentImg); }
+        function ctxOpenImage() { if (currentImg) window.open(currentImg.src, '_blank'); }
+
+        // ===== 导出 =====
+        function contentToPlainText(html) {
+            var d = document.createElement('div');
+            d.innerHTML = html;
+            return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        function collectStatusesData() {
+            var out = [];
+            allStatuses.forEach(function(status) {
+                var atts = [];
+                (status.attachment || []).forEach(function(a, i) {
+                    var url = a.url || '';
+                    if (/\/media_attachments\//.test(url)) {
+                        atts.push({
+                            src: 'media_attachments/' + url.split('/media_attachments/').pop(),
+                            name: a.name || ('attachment-' + (i + 1)),
+                            url: url
+                        });
+                    }
+                });
+                out.push({
+                    date: (status.published || '').slice(0, 19).replace('T', ' '),
+                    visibility: getVisibility(status),
+                    content: status.content || '',
+                    plain: contentToPlainText(status.content || ''),
+                    summary: status.summary || '',
+                    atts: atts
+                });
+            });
+            return out;
+        }
+
+        function downloadText(text, filename, mime) {
+            var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }
+
+        function buildExportHTML(list, title) {
+            var ts = new Date().toLocaleString();
+            var h = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + title + '</title><style>' +
+                'body{font-family:system-ui,-apple-system,sans-serif;background:#191b22;color:#fff1e8;max-width:820px;margin:0 auto;padding:20px;line-height:1.6}' +
+                'h1{font-size:1.4em} .meta{color:#9baec8;font-size:.85em} .toot{border-bottom:1px solid #393f4f;padding:14px 0}' +
+                '.content a{color:#4ea2df} img{max-width:100%;border-radius:6px;margin-top:8px;display:block} video{max-width:100%}' +
+                '.summary{background:#606984;padding:2px 8px;border-radius:4px;margin-bottom:6px}' +
+                '</style></head><body>';
+            h += '<h1>📦 Mastodon 嘟文导出：' + title + '</h1>';
+            h += '<p class="meta">导出时间：' + ts + ' ｜ 嘟文数：' + list.length + '</p>';
+            list.forEach(function(s) {
+                h += '<div class="toot">';
+                h += '<div class="meta">' + s.date + ' ' + s.visibility + '</div>';
+                if (s.summary) h += '<div class="summary">' + s.summary + '</div>';
+                h += '<div class="content">' + s.content + '</div>';
+                s.atts.forEach(function(im) {
+                    var ext = (im.src.split('.').pop() || '').toLowerCase();
+                    if (ext === 'mp4') h += '<video controls src="' + im.src + '"></video>';
+                    else h += '<img src="' + resolveMedia(im.src) + '" alt="' + (im.name || '') + '">';
+                });
+                h += '</div>';
+            });
+            h += '</body></html>';
+            return h;
+        }
+
+        function exportAllHTML() {
+            var st = document.getElementById('export-status');
+            if (!allStatuses.length) { showToast('请先加载存档（选择 actor.json / outbox.json 或整个存档文件夹）。'); return; }
+            var list = collectStatusesData();
+            var title = (actor && actor.name ? actor.name : '全部');
+            var fn = 'mastodon_export_' + new Date().toISOString().slice(0, 10) + '.html';
+            downloadText(buildExportHTML(list, title), fn, 'text/html;charset=utf-8');
+            st.innerHTML = '已导出 <b>' + fn + '</b>（文字 + ' + list.reduce(function(n, s) { return n + s.atts.length; }, 0) + ' 张图片）。若图片未内嵌，请先用「选择存档文件夹」加载 media_attachments 后重新导出。';
+            showToast('导出完成：' + fn);
+        }
+
+        function exportByPeriod(period) {
+            var st = document.getElementById('export-status');
+            if (!allStatuses.length) { showToast('请先加载存档。'); return; }
+            var list = collectStatusesData();
+            var groups = {};
+            list.forEach(function(s) {
+                var k = period === 'year' ? s.date.slice(0, 4) : s.date.slice(0, 7);
+                (groups[k] = groups[k] || []).push(s);
+            });
+            var keys = Object.keys(groups).sort();
+            keys.forEach(function(k) {
+                downloadText(buildExportHTML(groups[k], k), 'mastodon_' + k + '_export.html', 'text/html;charset=utf-8');
+            });
+            var label = period === 'year' ? '年份' : '月份';
+            st.innerHTML = '已按' + label + '导出 ' + keys.length + ' 个文件（' + keys.join('、') + '）。若浏览器提示，请允许下载多个文件。';
+            showToast('已按' + label + '导出 ' + keys.length + ' 个文件');
+        }
+
+        // 复制整条嘟文（富文本，含图片，data URL 图片可随剪贴板粘贴）
+        function copyTootFromBtn(btn) {
+            var box = btn.closest('.status__box');
+            if (!box) return;
+            var sel = window.getSelection();
+            var range = document.createRange();
+            range.selectNodeContents(box);
+            sel.removeAllRanges();
+            sel.addRange(range);
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            showToast(ok ? '嘟文（文字+图片）已复制，可直接粘贴到 Word / 笔记软件 / 微信。' : '复制失败，请改用「打印为 PDF」。');
+        }
+
+        // 复制全部嘟文为富文本（含图片，适合嘟文量较少时）
+        function copyAllRichText() {
+            var articles = document.getElementById('articles');
+            if (!articles.children.length) { showToast('请先加载存档。'); return; }
+            var sel = window.getSelection();
+            var range = document.createRange();
+            range.selectNodeContents(articles);
+            sel.removeAllRanges();
+            sel.addRange(range);
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            if (ok) showToast('已复制全部嘟文（文字+图片），可直接粘贴到 Word / 笔记软件。若粘贴无图，请先「选择存档文件夹」加载图片后再复制。');
+            else showToast('嘟文较多，浏览器复制失败，建议改用「打印为 PDF」。');
+        }
+
+        function exportMarkdown() {
+            var st = document.getElementById('export-status');
+            if (!allStatuses.length) { showToast('请先加载存档（选择 actor.json / outbox.json 或整个存档文件夹）。'); return; }
+            var list = collectStatusesData();
+            var lines = [];
+            lines.push('# Mastodon 嘟文导出');
+            lines.push('');
+            lines.push('账号：' + (actor && actor.name ? actor.name : '') + ' ｜ 导出时间：' + new Date().toLocaleString());
+            lines.push('');
+            list.forEach(function(s) {
+                lines.push('## ' + s.date + ' ' + s.visibility);
+                lines.push('');
+                lines.push(s.plain);
+                s.atts.forEach(function(im, idx) {
+                    lines.push('图片' + (idx + 1) + '：' + (im.name || im.src.split('/').pop()));
+                });
+                lines.push('');
+            });
+            var fn = 'mastodon_toots_' + new Date().toISOString().slice(0, 10) + '.md';
+            downloadText(lines.join('\n'), fn, 'text/markdown;charset=utf-8');
+            st.innerHTML = '已导出 <b>' + fn + '</b>（纯文字，图片以文件名标注，原始文件在 media_attachments 目录）。';
+            showToast('导出完成：' + fn);
+        }
+
+        // ===== 筛选条：按年份 / 月份过滤显示 =====
+        function fillFilterSelects() {
+            var ySel = document.getElementById('filter-year');
+            var mSel = document.getElementById('filter-month');
+            var years = {}, monthsOfYear = {};
+            allStatuses.forEach(function(s) {
+                var p = s.published || '';
+                if (!p) return;
+                years[p.slice(0, 4)] = 1;
+                monthsOfYear[p.slice(0, 7)] = 1;
+            });
+            var yearList = Object.keys(years).sort().reverse();
+            ySel.innerHTML = '';
+            yearList.forEach(function(y) {
+                ySel.insertAdjacentHTML('beforeend', '<option value="' + y + '">' + y + '年</option>');
+            });
+            mSel.innerHTML = '<option value="">全部</option>';
+            for (var i = 1; i <= 12; i++) {
+                var v = (i < 10 ? '0' : '') + i;
+                mSel.insertAdjacentHTML('beforeend', '<option value="' + v + '">' + i + '月</option>');
+            }
+            var curYear = yearList[0] || '';
+            if (curYear) {
+                filter.year = curYear;
+                ySel.value = curYear;
+                var mList = Object.keys(monthsOfYear).filter(function(k) { return k.slice(0, 4) === curYear; }).sort().reverse();
+                filter.month = mList.length ? mList[0].slice(5, 7) : '';
+                mSel.value = filter.month;
+            }
+            ySel.onchange = function() {
+                filter.year = this.value;
+                var mm = Object.keys(monthsOfYear).filter(function(k) { return k.slice(0, 4) === filter.year; }).sort().reverse();
+                filter.month = mm.length ? mm[0].slice(5, 7) : '';
+                mSel.value = filter.month;
+                if (outbox) buildArchiveView(outbox, actor);
+            };
+            mSel.onchange = function() {
+                filter.month = this.value;
+                if (outbox) buildArchiveView(outbox, actor);
+            };
+        }
+
+        function filterResetToLatest() {
+            if (!allStatuses.length) { showToast('请先加载存档。'); return; }
+            var years = {};
+            allStatuses.forEach(function(s) { years[(s.published || '').slice(0, 4)] = 1; });
+            var yl = Object.keys(years).sort().reverse();
+            var curYear = yl[0] || '';
+            if (!curYear) return;
+            var mm = {};
+            allStatuses.forEach(function(s) {
+                var p = s.published || '';
+                if (p.slice(0, 4) === curYear) mm[p.slice(5, 7)] = 1;
+            });
+            var ml = Object.keys(mm).sort().reverse();
+            filter.year = curYear;
+            filter.month = ml[0] || '';
+            document.getElementById('filter-year').value = curYear;
+            document.getElementById('filter-month').value = filter.month;
+            if (outbox) buildArchiveView(outbox, actor);
+        }
+
+        // 打印当前筛选内容（页面当前只渲染筛选范围内的嘟文）
+        function printCurrent() {
+            if (!allStatuses.length) { showToast('请先加载存档。'); return; }
+            document.querySelectorAll('#articles details').forEach(function(d) { d.setAttribute('open', ''); });
+            window.print();
+        }
+    </script>
+</body>
+
+</html>
