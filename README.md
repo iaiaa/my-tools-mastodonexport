@@ -26,12 +26,6 @@
 2. 点击「选择存档文件夹」，选择 Mastodon 导出存档的根目录（含 `actor.json`、`outbox.json`、`media_attachments`）。
 3. 使用顶部筛选条切换年月浏览；悬停图片可复制 / 下载；顶部按钮可导出 HTML / Markdown / PDF。
 
-## 部署（GitHub Pages）
-
-1. 将本 HTML 改名为 `index.html`，上传到 GitHub 仓库（建议不要提交你自己的存档数据）。
-2. 仓库 Settings → Pages → Source 选择分支（main / master）→ 保存。
-3. 访问 `https://你的用户名.github.io/仓库名/` 即可在线使用。
-
 ## 隐私说明
 
-所有数据（嘟文内容、图片）仅在当前浏览器内处理，不会上传到任何服务器。请勿将包含私信、未公开内容等隐私的存档文件本身提交到公开仓库。
+所有数据（嘟文内容、图片）仅在当前浏览器内处理，不会上传到任何服务器。
